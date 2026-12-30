@@ -1,0 +1,861 @@
+---
+title: "Forecasting Bicycle Traffic for Maintenance Planning in Toronto"
+subtitle: "A Comparative Study of Tree-Based Machine Learning Models"
+format: pdf
+execute:
+  echo: false
+  warning: false
+  message: false
+editor_options: 
+  chunk_output_type: inline
+---
+
+```{r}
+#| include: false
+library(tidymodels)
+set.seed(3561)
+theme_set(theme_bw())
+```
+
+# 1. Purpose
+
+Bike lane maintenance can disrupt cyclists on busy days. This report looks at which days would be better for maintenance in Toronto.
+
+The data cover daily bike counts on Bloor, Yonge, and Sherbourne streets from October 27, 2022, to November 23, 2025. The counts are paired with weather and calendar information to answer two questions:
+
+- **Daily bike volume:** How many cyclists are expected to pass each counter on a given day?
+- **Busier than usual:** Will traffic be above the usual level for that location, direction, and month?
+
+The report compares decision trees, random forests, and boosted trees on the same test days, focusing on how often each model’s quiet predictions are correct and how easy the model is to explain. The selected models guide maintenance recommendations for November 24–30, 2025.
+
+# 2. Data and Exploration
+
+## 2.1 Data Source and Structure
+
+Before cleaning, the initial data check examined the number of rows and columns, the column names, the first few records, and the data types.
+
+```{r}
+#| results: hide
+
+bikes_raw <- readr::read_csv("toronto_bike_counts.csv", show_col_types = FALSE)
+
+dim(bikes_raw)
+names(bikes_raw)
+head(bikes_raw)
+glimpse(bikes_raw)
+```
+
+The historical file contains **19,931 rows and 16 columns**. Each row represents one location, one direction, and one day. For example, on March 19, 2025, the eastbound counter at Bloor and Castle Frank recorded **1,623 bikes**. That row answers two questions:
+
+- **How many bikes passed?** The count was 1,623 (`daily_volume`).
+- **Was that busier than usual?** Yes (`busier_than_usual = TRUE`). The count exceeded the March median for that location and direction, calculated across the years in the dataset.
+
+The forecast file contains **154 rows** for November 24–30, 2025. It gives the location, direction, calendar, and weather information for each row but leaves out both outcomes.
+
+> $\diamond$ **Key takeaway:** The historical file has the observed outcomes needed to train and test the models. The forecast file has only the inputs needed to make predictions for the following week.
+
+## 2.2 Data Checks and Cleaning
+
+Before removing any records, the data were checked for missing values and for records with both a zero bike count and a missing busy-day label.
+
+```{r}
+missing_by_column <- colSums(is.na(bikes_raw))
+zero_count <- bikes_raw$daily_volume %in% 0
+missing_label <- is.na(bikes_raw$busier_than_usual)
+remove_row <- zero_count & missing_label
+
+data_check <- c(
+  zero_counts = sum(zero_count),
+  missing_labels = sum(missing_label),
+  both = sum(remove_row)
+)
+```
+
+All 72 records with zero bike counts also had missing busy-day labels. No other values were missing. The data could not distinguish a true zero from a gap in recording, so these counts were not treated as evidence of quiet traffic.
+
+```{r}
+bikes_clean <- bikes_raw[!remove_row, ]
+```
+
+> $\Rightarrow$ **Cleaning decision:** Only records with both a zero count and a missing label were removed. This left 19,859 records for analysis. The original dataset was kept unchanged.
+
+## 2.3 Exploratory Data Analysis
+
+### Overall Bike Volume
+
+The table and histogram show how many bikes typically pass a counter and how much the counts vary. Each record represents one location, one direction, and one day.
+
+```{r}
+volume_summary <- bikes_clean |>
+  summarise(
+    Minimum = min(daily_volume),
+    Q1 = quantile(daily_volume, 0.25),
+    Median = median(daily_volume),
+    Mean = mean(daily_volume),
+    Q3 = quantile(daily_volume, 0.75),
+    Maximum = max(daily_volume)
+  )
+
+knitr::kable(volume_summary, digits = 1)
+```
+
+```{r}
+ggplot(bikes_clean, aes(x = daily_volume)) +
+  geom_histogram(binwidth = 100, fill = "steelblue", colour = "white") +
+  labs(x = "Bikes per counter per day", y = "Number of records")
+```
+
+> $\star$ **Key finding:** The median was 675 bikes, and the middle half of the counts fell between 363 and 1,048. The histogram has a long right tail. High counts pull the mean above the median, so the median better describes a typical record.
+
+### Bike Volume by Location
+
+An overall median can hide differences between sites. The table compares typical counts and their spread across locations. It also shows how many dates each location has data for, since counters did not all operate over the same period.
+
+```{r}
+volume_by_location <- bikes_clean |>
+  group_by(location) |>
+  summarise(
+    Days = n_distinct(date),
+    Q1 = quantile(daily_volume, 0.25),
+    Median = median(daily_volume),
+    Q3 = quantile(daily_volume, 0.75)
+  ) |>
+  arrange(desc(Median))
+
+knitr::kable(volume_by_location, digits = 0,
+             col.names = c("Location", "Days", "Q1", "Median", "Q3"))
+```
+
+> $\star$ **Key finding:** The median count at Bloor and Palmerston was nearly ten times the median at Bloor and Old Mill, even though both sites are on Bloor. The street name alone does not capture this difference. The medians summarize the available records at each site, not necessarily the same dates.
+
+### Busier-than-Usual Traffic by Day of Week and Holiday Status
+
+The tables show how often traffic was busier than usual by day of week and by holiday status. The percentages are based on individual counter-day records, not on the number of calendar days.
+
+- **By day of week**
+
+```{r}
+day_order <- c("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+busy_by_weekday <- bikes_clean |>
+  group_by(day_of_week) |>
+  summarise(Records = n(), Busy_pct = 100 * mean(busier_than_usual)) |>
+  arrange(match(day_of_week, day_order))
+
+knitr::kable(busy_by_weekday, digits = 1,
+             col.names = c("Day", "Records", "Busier than usual (%)"))
+```
+
+- **By holiday status**
+
+```{r}
+busy_by_holiday <- bikes_clean |>
+  group_by(Day = if_else(holiday, "Holiday", "Non-holiday")) |>
+  summarise(Records = n(), Busy_pct = 100 * mean(busier_than_usual))
+
+knitr::kable(busy_by_holiday, digits = 1,
+             col.names = c("Day type", "Records", "Busier than usual (%)"))
+```
+
+> $\star$ **Key finding:** Traffic was most often busier than usual in the middle of the week and least often on Sundays. The share was about 38 percentage points lower on holidays than on non-holidays. These patterns make day of week and holiday status reasonable predictors to evaluate.
+
+### Bike Volume and Weather
+
+The table shows the weather conditions typically recorded in the dataset. Weather is summarized once per date because all counters on the same date share the same measurements.
+
+```{r}
+weather_summary <- bikes_clean |>
+  distinct(date, temp, precip, wind) |>
+  pivot_longer(-date, names_to = "Measure", values_to = "Value") |>
+  group_by(Measure) |>
+  summarise(
+    Q1 = quantile(Value, 0.25),
+    Median = median(Value),
+    Q3 = quantile(Value, 0.75)
+  )
+
+knitr::kable(weather_summary, digits = 1)
+```
+
+About three quarters of the recorded dates had 2.6 mm of precipitation or less, which helps explain why many points in the precipitation plot are near zero. The two plots show how bike counts vary with temperature and precipitation. Each point is one counter-day record.
+
+```{r}
+#| label: fig-volume-weather
+#| fig-cap: "Bike counts and daily weather"
+#| fig-subcap:
+#|   - "Temperature"
+#|   - "Precipitation"
+#| layout-ncol: 2
+#| fig-pos: "H"
+
+ggplot(bikes_clean, aes(x = temp, y = daily_volume)) +
+  geom_point(alpha = 0.12, size = 0.6) +
+  labs(x = "Mean temperature (degrees C)", y = "Bikes per counter per day")
+
+ggplot(bikes_clean, aes(x = precip, y = daily_volume)) +
+  geom_point(alpha = 0.12, size = 0.6) +
+  labs(x = "Precipitation (mm)", y = "Bikes per counter per day")
+```
+
+- **Warmer vs. very cold days:** Bike counts tended to be higher on warmer days.
+- **Dry vs. wetter days:** The highest counts were mostly recorded on days with little or no precipitation. Heavy precipitation was less common, so the pattern on the wettest days is harder to judge.
+
+> $\triangle$ **Limitation:** The plots show associations. They do not separate weather from other factors such as location, season, or day of week.
+
+### EDA Summary
+
+| Topic | Main finding | What it means |
+|------------------------|------------------------|------------------------|
+| Overall volume | A few high counts pull the mean up. | Use the median to describe a typical count. |
+| Location | Counts differ even along the same street. | Keep the specific location. |
+| Calendar | Above-usual traffic varies by day of week and holiday status. | Consider both as predictors. |
+| Weather | Counts vary with temperature and precipitation. | Consider both as predictors. |
+
+# 3. Modeling Approach
+
+## 3.1 Predictor and Outcome Choices
+
+The regression models predict `daily_volume`, the number of bikes recorded per counter per day.
+
+The classification models predict `busier_than_usual`, which indicates whether the count exceeded the usual level for that counter and month. The regression models use the original counts so that predictions can be read directly in bikes per day.
+
+Both tasks use the same predictors:
+
+| Predictors | Reason for keeping them |
+|------------------------------------|------------------------------------|
+| `location`, `direction` | Section 2.3 showed large differences between sites on the same street. Direction distinguishes the two counters at a site. |
+| `year`, `month` | These variables let the models account for changes across years and seasonal patterns. |
+| `day_of_week`, `holiday` | Section 2.3 showed that above-usual traffic varied by day of week and holiday status. |
+| `temp`, `precip` | The plots in Section 2.3 showed that bike counts varied with temperature and precipitation. |
+| `wind` | Wind speed is available in both files. It is kept as a candidate predictor, although its relationship with bike counts was not examined in Section 2.3. |
+
+The models use `location` instead of `corridor`, `month` instead of `season` and `day_of_year`, and `day_of_week` instead of `weekend`. This keeps one level of detail for each type of information.
+
+> $\Rightarrow$ **Modeling decision:** The `date` column is used to keep records from the same day together when splitting the data, not as a predictor. Neither outcome is used to predict the other because neither is known when the forecast is made.
+
+## 3.2 Data Preparation and Grouped Validation
+
+**1. Prepare the data**
+
+- `busier_than_usual` becomes a factor with two classes: **Quiet** means traffic did not exceed its usual level; **Busy** means it did.
+- `holiday` is coded as 0 or 1 so that the boosting model can use it.
+
+```{r}
+#| echo: true
+
+bikes_model <- bikes_clean |>
+  select(-corridor, -season, -day_of_year, -weekend) |>
+  mutate(
+    busier_than_usual = factor(
+      busier_than_usual,
+      levels = c(FALSE, TRUE),
+      labels = c("Quiet", "Busy")
+    ),
+    holiday = as.integer(holiday)
+  )
+```
+
+**2. Split by date**
+
+Records from the same date share the same weather. Keeping them together prevents the model from being tested on part of a day already seen during training. About 80% of the dates are used for training, and the rest are held out for testing.
+
+```{r}
+#| echo: true
+
+set.seed(3561)
+
+bike_split <- group_initial_split(bikes_model, group = date, prop = 0.80)
+bike_train <- training(bike_split)
+bike_test <- testing(bike_split)
+
+stopifnot(!any(bike_train$date %in% bike_test$date))
+```
+
+**3. Create five folds from the training data**
+
+The training dates are divided into five folds. Each round uses four folds to fit the model and one to check it. All six models use the same split and folds.
+
+```{r}
+#| echo: true
+
+bike_folds <- group_vfold_cv(bike_train, group = date, v = 5)
+```
+
+> $\Rightarrow$ **Validation plan:** Cross-validation guides tuning. The test set is used for the final comparison. The forecast file is saved for predicting the following week.
+
+# 4. Decision Trees
+
+## 4.1 Regression Tree
+
+### Set Up the Tree
+
+The regression tree predicts the number of bikes per counter per day. The formula lists only the nine predictors selected in Section 3.1 so that the date and the classification outcome are not used as inputs.
+
+```{r}
+reg_recipe <- recipe(
+  daily_volume ~ location + direction + year + month +
+    day_of_week + holiday + temp + precip + wind,
+  data = bike_train
+)
+
+tree_reg_spec <- decision_tree(cost_complexity = tune(), min_n = 20) |>
+  set_engine("rpart") |>
+  set_mode("regression")
+
+tree_reg_workflow <- workflow() |>
+  add_recipe(reg_recipe) |>
+  add_model(tree_reg_spec)
+```
+
+The minimum node size is held fixed so that the comparison below focuses on the pruning penalty.
+
+### Compare Pruning Settings
+
+Larger penalties discourage extra splits. The grid includes zero to check whether pruning improves prediction. Every setting is evaluated on the same five training folds, with RMSE measured in bikes per counter per day.
+
+```{r}
+pruning_grid <- tibble(
+  cost_complexity = c(
+    0, 0.000001, 0.00001, 0.00003, 0.00005,
+    0.0001, 0.0002, 0.0003, 0.0005,
+    0.001, 0.003, 0.01, 0.03
+  )
+)
+
+tree_reg_cv <- tune_grid(
+  tree_reg_workflow,
+  resamples = bike_folds,
+  grid = pruning_grid,
+  metrics = metric_set(rmse)
+)
+
+pruning_results <- collect_metrics(tree_reg_cv) |>
+  select(cost_complexity, mean, std_err) |>
+  arrange(cost_complexity)
+
+knitr::kable(
+  pruning_results,
+  digits = c(6, 1, 1),
+  format.args = list(scientific = FALSE),
+  col.names = c("Pruning penalty", "CV RMSE", "Standard error")
+)
+
+tree_reg_best <- select_best(tree_reg_cv, metric = "rmse")
+tree_reg_choice <- select_by_one_std_err(
+  tree_reg_cv, desc(cost_complexity), metric = "rmse"
+)
+```
+
+> $\Rightarrow$ **Pruning decision:** CV RMSE leveled off near zero penalty at about 210 bikes. The one-standard-error rule selected 0.00005, the largest penalty whose error was close enough to the minimum. Its CV RMSE was 212 bikes, about two higher than the minimum.
+
+### Compare Tree Size
+
+Both trees are fitted on all training records. Counting their terminal nodes shows how much simpler the selected tree is for the small increase in CV error.
+
+```{r}
+tree_zero <- finalize_workflow(
+  tree_reg_workflow, tibble(cost_complexity = 0)
+) |>
+  fit(data = bike_train)
+
+tree_reg_final <- finalize_workflow(tree_reg_workflow, tree_reg_choice) |>
+  fit(data = bike_train)
+
+zero_engine <- extract_fit_engine(tree_zero)
+final_engine <- extract_fit_engine(tree_reg_final)
+
+zero_leaves <- sum(zero_engine$frame$var == "<leaf>")
+final_leaves <- sum(final_engine$frame$var == "<leaf>")
+```
+
+The tree with no complexity penalty had `r zero_leaves` terminal nodes. The tree selected by the one-standard-error rule had `r final_leaves`.
+
+### Plot and Read the Selected Tree
+
+The figure shows the first two levels of splits so that the labels are readable. The full tree is still used for prediction.
+
+```{r}
+#| label: fig-regression-tree
+#| fig-cap: "First two levels of splits in the selected regression tree"
+#| fig-width: 8
+#| fig-height: 5
+#| fig-pos: "H"
+
+internal_nodes <- as.integer(
+  rownames(final_engine$frame)[final_engine$frame$var != "<leaf>"]
+)
+
+top_tree <- rpart::snip.rpart(
+  final_engine,
+  toss = intersect(4:7, internal_nodes)
+)
+
+rpart.plot::rpart.plot(
+  top_tree,
+  roundint = FALSE,
+  extra = 0,
+  split.fun = function(x, labs, digits, varlen, faclen) {
+    root_label <- gsub(",", ", ", labs[1], fixed = TRUE)
+    labs[1] <- paste(strwrap(root_label, width = 45), collapse = "\n")
+    labs
+  }
+)
+```
+
+- **First split: location.** The tree separates sites into groups averaging about 618 and 1,921 bikes per counter per day.
+- **Lower-volume group:** Below about 11°C, the average is 391 bikes, compared with 860 at or above that threshold.
+- **Higher-volume group:** The split is at about 9.4°C. The cooler group averages 1,202 bikes, compared with 2,410 in the warmer group.
+
+> $\star$ **Key finding:** Temperature separates lower and higher counts within both location groups, but the cutoff differs between them. The values in this figure are group averages at the first two levels, not necessarily the full tree's final predictions.
+
+## 4.2 Classification Tree
+
+The classification tree uses the same nine predictors but returns a class rather than a bike count: `Quiet` or `Busy`. A fixed pruning penalty is used for this simpler fit.
+
+```{r}
+class_recipe <- recipe(
+  busier_than_usual ~ location + direction + year + month +
+    day_of_week + holiday + temp + precip + wind,
+  data = bike_train
+)
+
+tree_class_spec <- decision_tree(cost_complexity = 0.01, min_n = 20) |>
+  set_engine("rpart") |>
+  set_mode("classification")
+
+tree_class_workflow <- workflow() |>
+  add_recipe(class_recipe) |>
+  add_model(tree_class_spec)
+
+tree_class_final <- fit(tree_class_workflow, data = bike_train)
+```
+
+> The classification tree is fitted on the training data. Its test accuracy and quiet-call hit rate are reported in the final comparison table.
+
+# 5. Random Forests
+
+## 5.1 Regression Forest
+
+**Choose the number of predictors considered at each split**
+
+The regression forest predicts daily bike counts by averaging predictions from 500 trees. The number of predictors considered at each split, `mtry`, is tested at 2, 4, and 6. The number of trees stays fixed so that the comparison focuses on `mtry`. Cross-validation uses the same training folds as the regression tree.
+
+```{r}
+rf_reg_spec <- rand_forest(mtry = tune(), trees = 500, min_n = 20) |>
+  set_engine("ranger") |>
+  set_mode("regression")
+
+rf_reg_workflow <- workflow() |>
+  add_recipe(reg_recipe) |>
+  add_model(rf_reg_spec)
+
+set.seed(3561)
+
+rf_reg_cv <- tune_grid(
+  rf_reg_workflow,
+  resamples = bike_folds,
+  grid = tibble(mtry = c(2, 4, 6)),
+  metrics = metric_set(rmse)
+)
+
+rf_reg_results <- collect_metrics(rf_reg_cv) |>
+  select(mtry, mean) |>
+  arrange(mtry)
+
+knitr::kable(
+  rf_reg_results,
+  digits = 1,
+  col.names = c("Predictors considered per split", "CV RMSE")
+)
+
+rf_reg_choice <- select_best(rf_reg_cv, metric = "rmse")
+rf_reg_cv_rmse <- min(rf_reg_results$mean)
+```
+
+Tuning decision: Cross-validation selected mtry = 6, with an RMSE of 167.6 bikes per counter per day. Most of the improvement came from increasing mtry from 2 to 4, with a smaller gain from 4 to 6.
+
+**Fit the selected forest and check variable importance**
+
+The selected forest is fitted on all training records. Permutation importance measures how much prediction error increases when the values of a predictor are shuffled. A larger score means the fitted forest relied more on that variable for prediction.
+
+```{r}
+#| label: fig-rf-reg-importance
+#| fig-cap: "Variable importance for the regression forest"
+#| fig-pos: "H"
+
+rf_reg_final_spec <- rand_forest(
+  mtry = rf_reg_choice$mtry,
+  trees = 500,
+  min_n = 20
+) |>
+  set_engine("ranger", importance = "permutation") |>
+  set_mode("regression")
+
+rf_reg_final_workflow <- update_model(rf_reg_workflow, rf_reg_final_spec)
+rf_reg_final <- fit(rf_reg_final_workflow, data = bike_train)
+
+old_par <- par(mar = c(4, 8, 1, 1), las = 1)
+vip::vip(extract_fit_engine(rf_reg_final))
+par(old_par)
+```
+
+- **Location:** The forest relied most on where the count was recorded. Shuffling the location names increased prediction error more than shuffling any other predictor.
+- **Weather:** Temperature helped the forest predict counts more than precipitation or wind.
+- **Calendar:** Year ranked highest among the calendar predictors, but contributed less than location or temperature.
+
+## 5.2 Classification Forest
+
+The classification forest predicts whether traffic will be `Quiet` or `Busy`. It uses 500 trees and the same three candidate values of `mtry` as the regression forest. The setting is selected by cross-validation accuracy on the training data.
+
+```{r}
+rf_class_spec <- rand_forest(mtry = tune(), trees = 500, min_n = 20) |>
+  set_engine("ranger") |>
+  set_mode("classification")
+
+rf_class_workflow <- workflow() |>
+  add_recipe(class_recipe) |>
+  add_model(rf_class_spec)
+
+set.seed(3561)
+
+rf_class_cv <- tune_grid(
+  rf_class_workflow,
+  resamples = bike_folds,
+  grid = tibble(mtry = c(2, 4, 6)),
+  metrics = metric_set(accuracy)
+)
+
+rf_class_choice <- select_best(rf_class_cv, metric = "accuracy")
+
+rf_class_final_workflow <- finalize_workflow(
+  rf_class_workflow, rf_class_choice
+)
+
+rf_class_final <- fit(rf_class_final_workflow, data = bike_train)
+```
+
+Cross-validation selected `mtry` = `r rf_class_choice$mtry`. Test accuracy and quiet-call hit rate are reported in Section 7.
+
+### Random Forest Summary
+
+| Part | Result | What it means |
+|------------------------|------------------------|------------------------|
+| Bike counts | CV RMSE was **167.6**, compared with **212.0** for the single tree. | The forest predicted bike counts more accurately on the same folds. |
+| Variable importance | Location, temperature, and direction ranked highest. | The plot shows which inputs helped prediction, but not a single set of rules. |
+| Busy-day classification | CV selected `mtry = 2`, compared with `mtry = 6` for regression. | The two outcomes favoured different settings. Test accuracy and quiet-call hit rate are reported in Section 7. |
+
+# 6. Boosted Trees
+
+## 6.1 Boosted Regression Tree
+
+The boosted regression model predicts bike counts by adding trees one at a time. Three tree counts and three learning rates are compared on the same training folds as the random forest. Tree depth is held fixed so the comparison focuses on the number of trees and the size of each update.
+
+```{r}
+boost_reg_recipe <- reg_recipe |>
+  step_string2factor(location, direction, day_of_week) |>
+  step_dummy(all_nominal_predictors(), one_hot = TRUE)
+
+boost_reg_spec <- boost_tree(
+  trees = tune(),
+  learn_rate = tune(),
+  tree_depth = 4
+) |>
+  set_engine("xgboost", nthread = 1, verbosity = 0) |>
+  set_mode("regression")
+
+boost_reg_workflow <- workflow() |>
+  add_recipe(boost_reg_recipe) |>
+  add_model(boost_reg_spec)
+
+boost_grid <- tidyr::expand_grid(
+  trees = c(200, 400, 600),
+  learn_rate = c(0.03, 0.06, 0.10)
+)
+
+set.seed(3561)
+
+boost_reg_cv <- tune_grid(
+  boost_reg_workflow,
+  resamples = bike_folds,
+  grid = boost_grid,
+  metrics = metric_set(rmse)
+)
+
+boost_reg_results <- collect_metrics(boost_reg_cv) |>
+  select(trees, learn_rate, mean) |>
+  arrange(mean)
+
+knitr::kable(
+  boost_reg_results,
+  digits = c(0, 2, 1),
+  col.names = c("Trees", "Learning rate", "CV RMSE")
+)
+
+boost_reg_choice <- select_best(boost_reg_cv, metric = "rmse")
+
+boost_reg_final_workflow <- finalize_workflow(
+  boost_reg_workflow, boost_reg_choice
+)
+
+boost_reg_final <- fit(boost_reg_final_workflow, data = bike_train)
+```
+
+The three questions below explain how the tuning settings changed prediction error, why the final setting was chosen, and how boosting compared with the random forest:
+
+- **Did adding trees help equally at every learning rate?** No. Adding 400 trees reduced CV RMSE by 26.6 at a learning rate of 0.03, but by only 5.2 at 0.10. The smaller updates benefited more from extra trees within the range tested.
+
+- **Was the best setting clearly ahead of the alternatives?** The best setting was 600 trees at 0.06, with a CV RMSE of 159.2. A smaller model with 400 trees at 0.10 was only 1.0 bike per counter per day worse.
+
+- **What did boosting gain over the random forest?** CV RMSE was 8.4 bikes per counter per day lower on the same folds, after testing nine settings rather than three. The final test comparison will show whether that improvement holds.
+
+## 6.2 Boosted Classification Tree
+
+The boosted classification model predicts whether traffic will be `Quiet` or `Busy`. It uses the same nine tuning combinations as the boosted regression model. The setting is selected by accuracy on the same five training folds used for the classification forest.
+
+```{r}
+boost_class_recipe <- class_recipe |>
+  step_string2factor(location, direction, day_of_week) |>
+  step_dummy(all_nominal_predictors(), one_hot = TRUE)
+
+boost_class_spec <- boost_tree(
+  trees = tune(),
+  learn_rate = tune(),
+  tree_depth = 4
+) |>
+  set_engine("xgboost", nthread = 1, verbosity = 0) |>
+  set_mode("classification")
+
+boost_class_workflow <- workflow() |>
+  add_recipe(boost_class_recipe) |>
+  add_model(boost_class_spec)
+
+set.seed(3561)
+
+boost_class_cv <- tune_grid(
+  boost_class_workflow,
+  resamples = bike_folds,
+  grid = boost_grid,
+  metrics = metric_set(accuracy)
+)
+
+boost_class_choice <- select_best(boost_class_cv, metric = "accuracy")
+
+boost_class_final_workflow <- finalize_workflow(
+  boost_class_workflow, boost_class_choice
+)
+
+boost_class_final <- fit(boost_class_final_workflow, data = bike_train)
+```
+
+Cross-validation selected `r boost_class_choice$trees` trees and a learning rate of `r boost_class_choice$learn_rate`. Test accuracy and quiet-call hit rate are reported in Section 7.
+
+### Boosting Summary
+
+| Part | Result | What it means |
+|------------------------|------------------------|------------------------|
+| Bike counts | The best setting used **600 trees** and a **learning rate of 0.06**. CV RMSE was **159.2**, compared with **167.6** for the random forest. | Boosting had lower prediction error on the same CV folds. The test set will show whether that advantage holds. |
+| Tuning effort | Boosting tested **nine** combinations, compared with **three** for the random forest. | The lower CV RMSE came after testing a larger grid. |
+| Busy-day classification | The model predicts `Quiet` or `Busy`. CV accuracy selected **`r boost_class_choice$trees` trees** and a learning rate of **`r boost_class_choice$learn_rate`**. | Test accuracy and quiet-call hit rate are reported in Section 7. |
+
+# 7. Test Results and Recommendation
+
+## 7.1 Test Results
+
+All models are evaluated on the same held-out dates. The regression baseline predicts the training-set mean, and the classification baseline predicts the most common class in the training data. The quiet-call hit rate is the share of records predicted as `Quiet` that were actually `Quiet`.
+
+```{r}
+volume_truth <- bike_test$daily_volume
+class_truth <- as.character(bike_test$busier_than_usual)
+
+reg_scores <- function(pred) {
+  tibble(
+    RMSE = yardstick::rmse_vec(volume_truth, pred),
+    R2 = yardstick::rsq_trad_vec(volume_truth, pred)
+  )
+}
+
+class_scores <- function(pred) {
+  pred <- as.character(pred)
+  quiet_calls <- pred == "Quiet"
+
+  tibble(
+    Accuracy = 100 * mean(pred == class_truth),
+    Quiet_hit = if (any(quiet_calls)) {
+      100 * mean(class_truth[quiet_calls] == "Quiet")
+    } else {
+      NA_real_
+    }
+  )
+}
+```
+
+The mean and majority class are taken from training data only. A dash indicates that a metric does not apply or that the model made no quiet calls.
+
+```{r}
+mean_pred <- rep(mean(bike_train$daily_volume), nrow(bike_test))
+
+majority_class <- names(sort(
+  table(bike_train$busier_than_usual), decreasing = TRUE
+))[1]
+
+majority_pred <- rep(majority_class, nrow(bike_test))
+
+test_results <- bind_rows(
+  "Decision tree" = bind_cols(
+    reg_scores(predict(tree_reg_final, bike_test)$.pred),
+    class_scores(predict(tree_class_final, bike_test)$.pred_class)
+  ),
+  "Random forest" = bind_cols(
+    reg_scores(predict(rf_reg_final, bike_test)$.pred),
+    class_scores(predict(rf_class_final, bike_test)$.pred_class)
+  ),
+  "Boosting" = bind_cols(
+    reg_scores(predict(boost_reg_final, bike_test)$.pred),
+    class_scores(predict(boost_class_final, bike_test)$.pred_class)
+  ),
+  "Baseline: training mean" = reg_scores(mean_pred),
+  "Baseline: majority class" = class_scores(majority_pred),
+  .id = "Method"
+)
+
+old_options <- options(knitr.kable.NA = "-")
+
+knitr::kable(
+  test_results,
+  digits = c(0, 1, 3, 1, 1),
+  col.names = c("Method", "RMSE", "R-squared", "Accuracy (%)",
+                "Quiet-call hit (%)")
+)
+
+options(old_options)
+```
+
+## 7.2 Evaluation and Recommendation
+
+**01 CHOOSE BOOSTING**\
+Use one boosted model to predict bike counts and another to identify quieter periods for maintenance.
+
+$\downarrow$
+
+**02 CHECK THE EVIDENCE**\
+The gain in count prediction was small: boosting lowered test RMSE by **4.6 bikes** compared with the forest. For scheduling, its quiet-call hit rate was **79.5%**, compared with **76.3%** for the forest. A single tree is easier to explain, but its test errors were higher.
+
+$\downarrow$
+
+**03 USE THE FORECAST WITH CARE**\
+A false quiet call can put a crew on a busy lane. A false busy call can leave a quiet maintenance window unused. The hit rate describes **individual counter-days**, not the chance that a whole day will be quiet.
+
+# 8. Forecast for November 24–30, 2025
+
+## 8.1 Refit and Predict
+
+The two selected boosted models are refitted on all cleaned historical records, including the former training and test sets. The tuning settings stay fixed. This refit uses more data for the forecast; it does not produce another test score.
+
+```{r}
+forecast_reg_fit <- fit(boost_reg_final_workflow, data = bikes_model)
+forecast_class_fit <- fit(boost_class_final_workflow, data = bikes_model)
+
+bike_forecast <- readr::read_csv(
+  "toronto_bike_forecast_week.csv",
+  show_col_types = FALSE
+) |>
+  mutate(holiday = as.integer(holiday))
+
+forecast_results <- bike_forecast |>
+  select(date, location, direction) |>
+  mutate(
+    predicted_volume = predict(forecast_reg_fit, bike_forecast)$.pred,
+    predicted_class = predict(forecast_class_fit, bike_forecast)$.pred_class
+  )
+
+stopifnot(nrow(forecast_results) == 154, n_distinct(forecast_results$date) == 7)
+```
+
+The models produced a bike-count prediction and a traffic class for each of the 154 counter-days. The forecast file does not contain observed outcomes, so these predictions cannot be scored here.
+
+## 8.2 Recommended Maintenance Days
+
+A date is recommended if **more than half** of its counters are predicted to be quiet. The estimated number of correct quiet calls is calculated using the boosted classifier's test hit rate from Section 7.
+
+```{r}
+quiet_hit_rate <- test_results$Quiet_hit[test_results$Method == "Boosting"] / 100
+
+day_summary <- forecast_results |>
+  group_by(date) |>
+  summarise(
+    Counters = n(),
+    Quiet_calls = sum(predicted_class == "Quiet")
+  ) |>
+  mutate(
+    Quiet_pct = 100 * Quiet_calls / Counters,
+    Est_correct = Quiet_calls * quiet_hit_rate,
+    Recommend = if_else(Quiet_calls > Counters / 2, "Yes", "No")
+  )
+
+knitr::kable(
+  day_summary,
+  digits = 1,
+  col.names = c("Date", "Counters", "Quiet calls", "Quiet (%)",
+                "Est. correct", "Recommend?")
+)
+
+recommended_days <- day_summary |>
+  filter(Recommend == "Yes")
+
+schedule_summary <- if (nrow(recommended_days) == 0) {
+  "No date meets the maintenance threshold."
+} else {
+  paste0(
+    "The recommended dates are ",
+    paste(format(recommended_days$date, "%B %d"), collapse = ", "),
+    ". Across those dates, about ",
+    round(sum(recommended_days$Est_correct)),
+    " of the ", sum(recommended_days$Quiet_calls),
+    " quiet calls are expected to be correct."
+  )
+}
+```
+
+> $\Rightarrow$ **Maintenance recommendation:** Prioritize November 29 and 30, when all 22 counters were predicted to be quiet. November 24, 25, 27, and 28 also met the threshold, although November 25 passed by just one counter. November 26 did not qualify.
+
+Across the six recommended dates, 102 counter-days were predicted quiet. If the test hit rate of 79.5% carries over to the forecast week, about 81 of those quiet calls are expected to be correct. This does not mean that every lane will be quiet on the recommended dates.
+
+## 8.3 Limitations and Next Steps
+
+- **Observed weather vs. forecasts:** The models were evaluated using weather that had already been observed. Crews planning a week ahead would only have a forecast, which can be wrong. A follow-up evaluation should use the weather forecasts that were available when crews would have made their decisions.
+- **Testing on future weeks:** Grouping by date kept all records from the same day together, but nearby dates can still have similar traffic. A better test of week-ahead forecasting would train on earlier dates and test on the next full week, then repeat across several weeks.
+- **Counter-level vs. day-level accuracy:** The quiet-call hit rate measures individual counter-days, while the maintenance recommendation is made for a whole date. Once actual counts are available, the same majority rule can be applied to check whether more than half of the monitored counters were actually quiet on each recommended date.
+
+# Acknowledgments
+
+- ChatGPT and Qwen helped draft R code, troubleshoot errors, and revise the report. The numerical results were generated in R.
+
+# Appendix A: Forecast by Counter and Date
+
+```{r}
+forecast_appendix <- forecast_results |>
+  arrange(date, location, direction) |>
+  transmute(
+    Date = date,
+    Location = location,
+    Direction = direction,
+    `Predicted traffic` = predicted_class,
+    `Predicted bikes` = round(predicted_volume)
+  )
+
+knitr::kable(forecast_appendix, format = "latex", longtable = TRUE)
+```
+
+# 9. Conclusion
+
+This project evaluated three tree-based machine learning methods for predicting daily bicycle traffic and identifying quieter maintenance periods in Toronto.
+
+Gradient Boosting achieved the strongest overall predictive performance among the evaluated models.
+
+- **Regression:** A test RMSE of 156.2 bikes per counter per day.
+- **Classification:** A quiet-call precision of 79.5%.
+- **Maintenance planning:** Six of seven forecast dates satisfied the maintenance criterion, with November 29 and 30 identified as the preferred dates.
+
+Location and temperature emerged as important predictors of bicycle traffic. The results also demonstrate the trade-off between the interpretability of individual decision trees and the predictive performance of ensemble methods.
+
+Future research should incorporate rolling-origin validation, weather forecast uncertainty, and prediction intervals to improve the reliability of maintenance planning.

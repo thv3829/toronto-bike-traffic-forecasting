@@ -1,0 +1,155 @@
+date,location,direction,corridor,temp,precip,wind,season,year,month,day_of_year,day_of_week,weekend,holiday
+2025-11-24,Bloor E @ Castle Frank,Eastbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor E @ Castle Frank,Eastbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor E @ Castle Frank,Eastbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor E @ Castle Frank,Eastbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor E @ Castle Frank,Eastbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor E @ Castle Frank,Eastbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor E @ Castle Frank,Eastbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor E @ Castle Frank,Westbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor E @ Castle Frank,Westbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor E @ Castle Frank,Westbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor E @ Castle Frank,Westbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor E @ Castle Frank,Westbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor E @ Castle Frank,Westbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor E @ Castle Frank,Westbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Huron,Eastbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Huron,Eastbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Huron,Eastbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Huron,Eastbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Huron,Eastbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Huron,Eastbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Huron,Eastbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Huron,Westbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Huron,Westbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Huron,Westbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Huron,Westbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Huron,Westbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Huron,Westbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Huron,Westbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Oakmount,Eastbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Oakmount,Eastbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Oakmount,Eastbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Oakmount,Eastbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Oakmount,Eastbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Oakmount,Eastbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Oakmount,Eastbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Oakmount,Westbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Oakmount,Westbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Oakmount,Westbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Oakmount,Westbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Oakmount,Westbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Oakmount,Westbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Oakmount,Westbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Old Mill,Eastbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Old Mill,Eastbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Old Mill,Eastbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Old Mill,Eastbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Old Mill,Eastbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Old Mill,Eastbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Old Mill,Eastbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Old Mill,Westbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Old Mill,Westbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Old Mill,Westbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Old Mill,Westbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Old Mill,Westbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Old Mill,Westbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Old Mill,Westbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Palmerston,Eastbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Palmerston,Eastbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Palmerston,Eastbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Palmerston,Eastbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Palmerston,Eastbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Palmerston,Eastbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Palmerston,Eastbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Bloor W @ Palmerston,Westbound,Bloor,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Bloor W @ Palmerston,Westbound,Bloor,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Bloor W @ Palmerston,Westbound,Bloor,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Bloor W @ Palmerston,Westbound,Bloor,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Bloor W @ Palmerston,Westbound,Bloor,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Bloor W @ Palmerston,Westbound,Bloor,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Bloor W @ Palmerston,Westbound,Bloor,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Sherbourne @ Gerrard,Northbound,Sherbourne,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Sherbourne @ Gerrard,Northbound,Sherbourne,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Sherbourne @ Gerrard,Northbound,Sherbourne,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Sherbourne @ Gerrard,Northbound,Sherbourne,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Sherbourne @ Gerrard,Northbound,Sherbourne,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Sherbourne @ Gerrard,Northbound,Sherbourne,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Sherbourne @ Gerrard,Northbound,Sherbourne,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Sherbourne @ Gerrard,Southbound,Sherbourne,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Sherbourne @ Gerrard,Southbound,Sherbourne,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Sherbourne @ Gerrard,Southbound,Sherbourne,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Sherbourne @ Gerrard,Southbound,Sherbourne,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Sherbourne @ Gerrard,Southbound,Sherbourne,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Sherbourne @ Gerrard,Southbound,Sherbourne,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Sherbourne @ Gerrard,Southbound,Sherbourne,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Sherbourne @ Wellesley,Northbound,Sherbourne,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Sherbourne @ Wellesley,Northbound,Sherbourne,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Sherbourne @ Wellesley,Northbound,Sherbourne,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Sherbourne @ Wellesley,Northbound,Sherbourne,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Sherbourne @ Wellesley,Northbound,Sherbourne,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Sherbourne @ Wellesley,Northbound,Sherbourne,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Sherbourne @ Wellesley,Northbound,Sherbourne,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Sherbourne @ Wellesley,Southbound,Sherbourne,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Sherbourne @ Wellesley,Southbound,Sherbourne,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Sherbourne @ Wellesley,Southbound,Sherbourne,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Sherbourne @ Wellesley,Southbound,Sherbourne,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Sherbourne @ Wellesley,Southbound,Sherbourne,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Sherbourne @ Wellesley,Southbound,Sherbourne,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Sherbourne @ Wellesley,Southbound,Sherbourne,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Bloor,Northbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Bloor,Northbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Bloor,Northbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Bloor,Northbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Bloor,Northbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Bloor,Northbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Bloor,Northbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Bloor,Southbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Bloor,Southbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Bloor,Southbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Bloor,Southbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Bloor,Southbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Bloor,Southbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Bloor,Southbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Davenport,Northbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Davenport,Northbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Davenport,Northbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Davenport,Northbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Davenport,Northbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Davenport,Northbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Davenport,Northbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Davenport,Southbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Davenport,Southbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Davenport,Southbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Davenport,Southbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Davenport,Southbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Davenport,Southbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Davenport,Southbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Davisville,Northbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Davisville,Northbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Davisville,Northbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Davisville,Northbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Davisville,Northbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Davisville,Northbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Davisville,Northbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ Davisville,Southbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ Davisville,Southbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ Davisville,Southbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ Davisville,Southbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ Davisville,Southbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ Davisville,Southbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ Davisville,Southbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ St Clair,Northbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ St Clair,Northbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ St Clair,Northbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ St Clair,Northbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ St Clair,Northbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ St Clair,Northbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ St Clair,Northbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
+2025-11-24,Yonge @ St Clair,Southbound,Yonge,3.9,0,16.6,Fall,2025,11,328,Mon,FALSE,FALSE
+2025-11-25,Yonge @ St Clair,Southbound,Yonge,6.4,4.7,12.9,Fall,2025,11,329,Tue,FALSE,FALSE
+2025-11-26,Yonge @ St Clair,Southbound,Yonge,6.9,0.3,26.1,Fall,2025,11,330,Wed,FALSE,FALSE
+2025-11-27,Yonge @ St Clair,Southbound,Yonge,1.3,0.3,30.7,Fall,2025,11,331,Thu,FALSE,FALSE
+2025-11-28,Yonge @ St Clair,Southbound,Yonge,-0.5,0.1,24.1,Fall,2025,11,332,Fri,FALSE,FALSE
+2025-11-29,Yonge @ St Clair,Southbound,Yonge,-1,0,18.3,Fall,2025,11,333,Sat,TRUE,FALSE
+2025-11-30,Yonge @ St Clair,Southbound,Yonge,1.6,8.3,27.5,Fall,2025,11,334,Sun,TRUE,FALSE
